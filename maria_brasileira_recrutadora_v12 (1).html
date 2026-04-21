@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maria Brasileira — Cadastro de Parceiras</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --verde:#1B6B3A;
+    --verde-escuro:#144d2a;
+    --amarelo:#F5C400;
+    --laranja:#F97316;
+    --laranja-hover:#ea6c0a;
+  }
+  body{background:var(--verde);min-height:100vh;display:flex;flex-direction:column;align-items:center;font-family:'Inter',sans-serif;padding:0}
+  .header{width:100%;max-width:600px;padding:16px 20px 12px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .logo-circle{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid var(--amarelo)}
+  .logo-text{font-size:15px;font-weight:800;color:var(--verde);letter-spacing:-0.5px}
+  .header-info h1{font-size:16px;font-weight:700;color:#fff;margin:0}
+  .header-info p{font-size:12px;color:rgba(255,255,255,0.8);margin:0}
+  .online-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;margin-right:5px}
+  .chat-wrap{width:100%;max-width:600px;flex:1;display:flex;flex-direction:column;background:var(--verde-escuro);background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+  .pbar-wrap{width:100%;height:4px;background:rgba(255,255,255,0.15);flex-shrink:0}
+  .pbar-fill{height:100%;background:var(--amarelo);transition:width .5s ease;width:0%}
+  .msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;min-height:420px;max-height:62vh}
+  .msgs::-webkit-scrollbar{width:4px}
+  .msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:4px}
+  .msg-row{display:flex;gap:8px;align-items:flex-end;animation:fadeIn .3s ease}
+  .msg-row.user{flex-direction:row-reverse}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .bot-av{width:34px;height:34px;border-radius:50%;background:#fff;flex-shrink:0;border:2px solid var(--amarelo);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--verde)}
+  .bubble{max-width:82%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.55;word-break:break-word}
+  .bubble.bot{background:#fff;color:#1a1a1a;border-radius:18px 18px 18px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.15)}
+  .bubble.user{background:var(--laranja);color:#fff;border-radius:18px 18px 4px 18px}
+  .bubble.info{background:rgba(255,255,255,0.95);color:#1a1a1a;border-left:4px solid var(--amarelo);border-radius:4px 18px 18px 4px}
+  .bubble b{font-weight:600}
+  .dot-typing{display:flex;gap:4px;align-items:center;padding:6px 2px}
+  .dot-typing span{width:8px;height:8px;border-radius:50%;background:var(--verde);animation:blink 1.2s infinite}
+  .dot-typing span:nth-child(2){animation-delay:.2s}
+  .dot-typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+  .opts-area{padding:10px 14px;display:flex;flex-wrap:wrap;gap:7px;background:rgba(0,0,0,0.2);flex-shrink:0}
+  .opt-btn{padding:8px 18px;border:2px solid var(--amarelo);border-radius:99px;background:transparent;color:var(--amarelo);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif}
+  .opt-btn:hover{background:var(--amarelo);color:#1a1a1a}
+  .chip{padding:8px 16px;border:2px solid rgba(255,255,255,0.4);border-radius:99px;background:transparent;color:#fff;font-size:13px;cursor:pointer;transition:all .15s;user-select:none;font-family:'Inter',sans-serif}
+  .chip.sel{background:var(--laranja);border-color:var(--laranja);color:#fff}
+  .chip:hover{border-color:#fff}
+  .cfm-btn{padding:8px 20px;background:var(--laranja);color:#fff;border:none;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif}
+  .cfm-btn:hover{background:var(--laranja-hover)}
+  .input-area{padding:10px 12px;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,0.25);flex-shrink:0}
+  .input-area input{flex:1;padding:11px 18px;border:none;border-radius:99px;font-size:14px;color:#1a1a1a;outline:none;background:#fff;font-family:'Inter',sans-serif}
+  .send-btn{width:42px;height:42px;border-radius:50%;background:var(--laranja);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .send-btn:hover{background:var(--laranja-hover)}
+  .send-btn svg{width:18px;height:18px;fill:#fff}
+  .addr-card{background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:12px 14px;font-size:13px;color:#14532d;line-height:1.7;margin-top:4px}
+  .addr-card b{color:var(--verde)}
+  .perfil-card{border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.9;margin-top:4px}
+  .perfil-a{background:#f0fdf4;border:1.5px solid #86efac;color:#14532d}
+  .perfil-b{background:#fefce8;border:1.5px solid #fde047;color:#713f12}
+  .perfil-c{background:#fff7ed;border:1.5px solid #fdba74;color:#7c2d12}
+  .summary{background:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.9;color:#1a1a1a}
+  .summary b{color:var(--verde)}
+  .ok{color:#16a34a;font-weight:700}
+  .footer{width:100%;max-width:600px;text-align:center;padding:8px;font-size:11px;color:rgba(255,255,255,0.5)}
+  .spin{width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-cep{display:flex;align-items:center;gap:6px;font-size:13px;color:rgba(255,255,255,0.7);padding:6px 14px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-circle"><span class="logo-text">MB</span></div>
+  <div class="header-info">
+    <h1>Maria Brasileira</h1>
+    <p><span class="online-dot"></span>Recrutadora Online · Cadastro de Parceiras</p>
+  </div>
+</div>
+
+<div class="chat-wrap">
+  <div class="pbar-wrap"><div class="pbar-fill" id="prog"></div></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="opts-area" id="opts" style="display:none"></div>
+  <div class="input-area" id="iarea">
+    <input type="text" id="txt" placeholder="Digite sua resposta..." onkeydown="if(event.key==='Enter')send()">
+    <button class="send-btn" onclick="send()"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+  </div>
+</div>
+
+<div class="footer">Maria Brasileira © 2025 · Seus dados estão protegidos</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzBrDeeN3ESqWtuHpnt5FsiHwnKj_1cc__vkDfqe2sin1vEIf8kC69QbE5V7EHLn5DC/exec';
+const CIDADES_ATENDIDAS = ['barra mansa','barra do piraí','vassouras','valença'];
+
+function normStr(s){ return (s||'').toLowerCase().trim(); }
+
+async function jaSeRegistrou(nome, whats){
+  const whatsNum = (whats||'').replace(/\D/g,'');
+  const nomeN = normStr(nome);
+  try{
+    const url = SHEETS_URL + '?nome=' + encodeURIComponent(nomeN) + '&whats=' + encodeURIComponent(whatsNum);
+    const res = await fetch(url);
+    const json = await res.json();
+    return json.encontrado === true;
+  }catch(e){
+    // fallback: localStorage
+    try{
+      const registros = JSON.parse(localStorage.getItem('mb_registros')||'[]');
+      return registros.some(r => normStr(r.nome) === nomeN || (r.whats||'').replace(/\D/g,'') === whatsNum);
+    }catch(e2){ return false; }
+  }
+}
+
+function salvarRegistro(nome, whats){
+  try{
+    const registros = JSON.parse(localStorage.getItem('mb_registros')||'[]');
+    registros.push({ nome, whats, data: new Date().toISOString() });
+    localStorage.setItem('mb_registros', JSON.stringify(registros));
+  }catch(e){}
+}
+
+let data = {}, stepIdx = 0, multiSel = [], done = false;
+
+let enderecoCompleto = {};
+let aguardandoCEP = false;
+let aguardandoNumero = false;
+let aguardandoConfEndereco = false;
+let aguardandoConfWhats = false;
+let telefoneTemp = '';
+
+const FLOW = [
+  {
+    field:'privacidade', type:'opts', opts:['SIM, concordo'],
+    msg:'Olá! Bom dia! Eu sou a Maria, assistente virtual da Maria Brasileira! 😊\n\nAntes de continuarmos, preciso informar que suas informações serão coletadas apenas para análise de cadastro e contato. Elas são tratadas com total segurança.\n\nVocê concorda em prosseguir?'
+  },
+  {
+    field:'cidade_filtro', type:'opts',
+    opts:['Barra Mansa','Barra do Piraí','Vassouras','Valença','Outra cidade'],
+    msg:'Para qual cidade você deseja se cadastrar?'
+  },
+  {
+    field:'_info_modelo', type:'info',
+    msg:'Que ótimo! Sabia que aqui na Maria Brasileira conectamos diaristas cadastradas à nossa plataforma com clientes em busca de serviços de qualidade?\n\nComo nossa parceira, você terá acesso a treinamento profissional, suporte contínuo, uniforme personalizado e divulgação dos seus serviços para milhares de clientes. 🧹'
+  },
+  {
+    field:'_info_valores', type:'info',
+    msg:'Agora, deixa eu te explicar como funciona nossa parceria. 👇\n\n🚫 Esta é uma oportunidade para se cadastrar como diarista na nossa plataforma.\n\n🚫 Atenção: Não é REGISTRO, mas sim uma prestação de serviços. Você será uma parceira, recebendo por cada serviço realizado.\n\n🚫 O cadastro não garante a parceria automaticamente — é necessária a aprovação da Maria Brasileira.\n\n💰 VALORES REPASSADOS (Segunda a Sexta-feira):\n• 4 horas: R$ 65,00\n• 6 horas: R$ 90,00\n• 8 horas: R$ 120,00\n\n🔴 As despesas com transporte já estão incluídas nos valores.\n🔴 A alimentação é de sua responsabilidade.\n💰 Em média, uma profissional parceira recebe entre R$ 2.000 e R$ 3.000 por mês.'
+  },
+  {
+    field:'aceite_valores', type:'opts', opts:['SIM, estou de acordo','NÃO concordo com os valores'],
+    msg:'Você está de acordo com os VALORES REPASSADOS?'
+  },
+  {
+    field:'_info_cadastro', type:'info',
+    msg:'Perfeito! 🎉\n\nVamos dar início ao seu cadastro! Se for pré-aprovado, entraremos em contato para agendar uma conversa de alinhamento.\n\nAgradecemos seu interesse em se tornar uma parceira da Maria Brasileira! 💛💚💙'
+  },
+  { field:'nome',           type:'text', msg:'Qual é o seu nome completo?' },
+  { field:'telefone',       type:'whats', msg:'Prazer em falar com você, {nome}! Me passa o número do seu WhatsApp com DDD.' },
+  { field:'dataNasc',       type:'text', msg:'Agora me informe sua data de nascimento. 😊\nExemplo: 01/01/2000' },
+  { field:'fumante',        type:'opts', opts:['SIM','NÃO'], msg:'Você fuma?' },
+  { field:'pet',            type:'text', msg:'Tem alergia ou alguma restrição a Pet? Se sim, escreva abaixo. Caso não tenha, escreva "não".' },
+  { field:'alergiaLimpeza', type:'text', msg:'Tem alergia a algum produto de limpeza? Se sim, qual? Caso não tenha, escreva "não".' },
+  { field:'_cep',           type:'cep',  msg:'Agora vamos ao seu endereço!\n\nQual é o seu CEP? (somente números)' },
+  { field:'expResidencia',  type:'opts', opts:['SIM','NÃO'], msg:'Você possui experiência com limpeza de Residências?' },
+  { field:'refResidencia',  type:'text', cond: d => d.expResidencia === 'SIM', msg:'Que legal! Pode me informar alguma referência? Diga nome e número de WhatsApp.\n(Caso não tenha, escreva "não tenho").' },
+  { field:'expEmpresarial',   type:'opts', opts:['SIM','NÃO'], msg:'Você possui experiência com limpeza Empresarial?' },
+  { field:'refEmpresarial',   type:'text', cond: d => d.expEmpresarial === 'SIM', msg:'Pode me informar alguma referência empresarial? Diga nome e número de WhatsApp.\n(Caso não tenha, escreva "não tenho").' },
+  { field:'bairrosProximos',type:'text', msg:'Para facilitar seus atendimentos, cite 3 bairros próximos da sua casa onde você toparia trabalhar.' },
+  { field:'situacaoAtual',  type:'opts', opts:['Estou parada','Atendo particulares','Tenho emprego fixo'], msg:'Neste momento, você está parada ou realiza atendimentos particulares?' },
+  { field:'diasLivres',     type:'opts', opts:['1 dia','2 dias','3 dias','4 dias','5 dias'], msg:'Atualmente quantos dias você tem LIVRE na semana?' },
+  { field:'diasDisp',       type:'multi', opts:['Segunda-Feira','Terça-Feira','Quarta-Feira','Quinta-Feira','Sexta-Feira'], msg:'Destes dias, selecione quais você tem LIVRE para atender, caso entre na Maria Brasileira.' },
+  { field:'motivacao',      type:'text', msg:'Me diga o que te motivou a fazer o cadastro com a Maria Brasileira?' },
+  { field:'estadoCivil',    type:'opts', opts:['Solteira','Casada','Divorciada','Viúva','Separada'], msg:'Qual seu estado civil?' },
+  { field:'filhos',         type:'opts', opts:['SIM','NÃO'], msg:'Você tem filhos?' },
+  { field:'situacaoFilhos', type:'text', cond: d => d.filhos === 'SIM', msg:'Ah que legal! Como é o dia deles? Você tem alguém que te ajuda? Eles vão para a escola?' },
+  { field:'transporte',     type:'opts', opts:['Transporte público/Uber','Carro próprio','Moto própria','Bicicleta','A pé'], msg:'Qual meio de transporte você utiliza para ir até os atendimentos?' },
+  { field:'grauInstrucao',    type:'opts', opts:['Fundamental','Médio','Superior'], msg:'Qual é o seu grau de instrução?' },
+  { field:'comoConheceu',     type:'opts', opts:['Facebook','Instagram','Amigos','TV / Globo','Google','Grupos de Emprego','Folheto'], msg:'Como você ficou sabendo da Maria Brasileira?' },
+  { field:'carteiraAssinada', type:'opts', opts:['SIM','NÃO'], msg:'Você tem preferência por trabalhar com carteira assinada?' },
+  { field:'prefAtendimento',  type:'opts', opts:['Residência','Empresa','Ambos'], msg:'Você gosta mais de atender residência ou empresa?' },
+  { field:'remedioControlado',type:'opts', opts:['SIM','NÃO'], msg:'Você toma algum remédio controlado?' },
+  { field:'dorCorpo',         type:'text', msg:'Você sente dor em alguma parte do corpo? Se sim, qual? Caso não sinta, escreva "não".' },
+];
+
+const msgsEl  = document.getElementById('msgs');
+const optsEl  = document.getElementById('opts');
+const txtEl   = document.getElementById('txt');
+const progEl  = document.getElementById('prog');
+const iareaEl = document.getElementById('iarea');
+
+function activeFlow(){ return FLOW.filter(s => !s.cond || s.cond(data)); }
+function scroll(){ msgsEl.scrollTop = msgsEl.scrollHeight; }
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+
+function addBubble(text, who, extraClass){
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + who;
+  if(who === 'bot'){
+    const av = document.createElement('div');
+    av.className = 'bot-av'; av.textContent = 'MB';
+    row.appendChild(av);
+  }
+  const b = document.createElement('div');
+  b.className = 'bubble ' + who + (extraClass ? ' '+extraClass : '');
+  b.style.whiteSpace = 'pre-wrap';
+  b.innerHTML = text.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+  row.appendChild(b);
+  msgsEl.appendChild(row); scroll();
+  return b;
+}
+
+function addCard(html, cssClass){
+  const row = document.createElement('div'); row.className = 'msg-row bot';
+  const av = document.createElement('div'); av.className = 'bot-av'; av.textContent = 'MB';
+  const card = document.createElement('div'); card.className = cssClass;
+  card.innerHTML = html;
+  row.appendChild(av); row.appendChild(card);
+  msgsEl.appendChild(row); scroll();
+}
+
+function showTyping(){
+  const row = document.createElement('div'); row.className = 'msg-row bot'; row.id = 'typ';
+  const av = document.createElement('div'); av.className = 'bot-av'; av.textContent = 'MB';
+  const b = document.createElement('div'); b.className = 'bubble bot';
+  b.innerHTML = '<div class="dot-typing"><span></span><span></span><span></span></div>';
+  row.appendChild(av); row.appendChild(b);
+  msgsEl.appendChild(row); scroll();
+}
+function removeTyping(){ const t = document.getElementById('typ'); if(t) t.remove(); }
+
+function showLoadingCEP(){
+  const d = document.createElement('div'); d.className = 'loading-cep'; d.id = 'cep-load';
+  d.innerHTML = '<div class="spin"></div> Buscando endereço...';
+  msgsEl.appendChild(d); scroll();
+}
+function removeLoadingCEP(){ const d = document.getElementById('cep-load'); if(d) d.remove(); }
+
+async function mariaSay(text, delay, extraClass){
+  showTyping();
+  await sleep(delay || 800);
+  removeTyping();
+  addBubble(text, 'bot', extraClass);
+  
+}
+
+function setProgress(){
+  const af = activeFlow();
+  progEl.style.width = Math.round((stepIdx / af.length) * 100) + '%';
+}
+
+function showOpts(opts, multi){
+  optsEl.style.display = 'flex';
+  iareaEl.style.display = 'none';
+  multiSel = [];
+  if(!multi){
+    optsEl.innerHTML = opts.map(o => `<button class="opt-btn" onclick="pickOpt(this)">${o}</button>`).join('');
+  } else {
+    optsEl.innerHTML = opts.map(o => `<span class="chip" onclick="toggleChip(this)">${o}</span>`).join('')
+      + `<button class="cfm-btn" onclick="confirmMulti()">Confirmar ✓</button>`;
+  }
+}
+function hideOpts(){ optsEl.style.display='none'; iareaEl.style.display='flex'; }
+
+function toggleChip(el){
+  el.classList.toggle('sel');
+  const v = el.textContent;
+  if(el.classList.contains('sel')) multiSel.push(v);
+  else multiSel = multiSel.filter(x => x !== v);
+}
+function confirmMulti(){
+  if(!multiSel.length){ alert('Selecione ao menos uma opção!'); return; }
+  const val = [...multiSel];
+  hideOpts(); addBubble(val.join(', '), 'user'); advance(val);
+}
+
+function send(){
+  const val = txtEl.value.trim();
+  if(!val || done) return;
+  txtEl.value = '';
+  if(aguardandoCEP){ handleCEP(val); return; }
+  if(aguardandoNumero){ handleNumero(val); return; }
+  if(aguardandoConfEndereco || aguardandoConfWhats) return;
+  addBubble(val, 'user');
+  advance(val);
+}
+
+function pickOpt(btn){
+  const val = btn.textContent;
+  hideOpts();
+
+  if(aguardandoConfEndereco){
+    aguardandoConfEndereco = false;
+    addBubble(val, 'user');
+    if(val.startsWith('NÃO')){
+      setTimeout(async()=>{
+        data['cep']=''; data['rua']=''; data['bairro']=''; data['cidade']=''; data['uf']=''; data['numero']='';
+        enderecoCompleto={};
+        await mariaSay('Sem problema! Me passa o CEP novamente.', 600);
+        aguardandoCEP = true; txtEl.focus();
+      }, 300);
+    } else {
+      stepIdx++; setProgress();
+      setTimeout(()=> showNextStep(), 300);
+    }
+    return;
+  }
+
+  if(aguardandoConfWhats){
+    aguardandoConfWhats = false;
+    addBubble(val, 'user');
+    if(val.startsWith('NÃO')){
+      setTimeout(async()=>{
+        telefoneTemp = '';
+        await mariaSay('Sem problema! Me passa o número do WhatsApp novamente, com DDD.', 600);
+        hideOpts(); txtEl.placeholder = 'Digite o WhatsApp com DDD...'; txtEl.focus();
+      }, 300);
+    } else {
+      data['telefone'] = telefoneTemp;
+      setTimeout(async()=>{
+        const duplicado = await verificarDuplicadoWhats();
+        if(!duplicado){
+          stepIdx++; setProgress();
+          await showNextStep();
+        }
+      }, 300);
+    }
+    return;
+  }
+
+  addBubble(val, 'user');
+
+  if(val.startsWith('NÃO concordo')){
+    done = true;
+    hideOpts(); iareaEl.style.display = 'none';
+    setTimeout(async()=>{
+      await mariaSay('Entendemos! Obrigada pelo seu interesse na Maria Brasileira. \n\nCaso mude de ideia ou os valores sejam ajustados no futuro, fique à vontade para fazer um novo cadastro. \n\nDesejamos tudo de bom pra você! 💛', 900);
+    }, 300);
+    return;
+  }
+
+  if(activeFlow()[stepIdx] && activeFlow()[stepIdx].field === 'cidade_filtro'){
+    const cidadeLower = val.toLowerCase();
+    const atendida = CIDADES_ATENDIDAS.some(c => cidadeLower.includes(c));
+    if(!atendida){
+      done = true;
+      hideOpts(); iareaEl.style.display = 'none';
+      setTimeout(async()=>{
+        await mariaSay('Que pena! 😔 No momento, a Maria Brasileira ainda não atende na sua cidade.\n\nAssim que expandirmos para a sua região, entraremos em contato! Obrigada pelo interesse. 💛', 800);
+      }, 300);
+      return;
+    }
+  }
+
+  advance(val);
+}
+
+async function handleCEP(cepRaw){
+  const cep = cepRaw.replace(/\D/g,'');
+  if(cep.length !== 8){
+    addBubble(cepRaw, 'user');
+    await mariaSay('Hmm, esse CEP parece inválido. Por favor, digite os 8 números (sem traço).', 600);
+    txtEl.focus(); return;
+  }
+  addBubble(cepRaw, 'user');
+  aguardandoCEP = false;
+  showLoadingCEP();
+  try{
+    const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const json = await res.json();
+    removeLoadingCEP();
+    if(json.erro){
+      await mariaSay('Não encontrei esse CEP. Pode digitar novamente?', 600);
+      aguardandoCEP = true; txtEl.focus(); return;
+    }
+    enderecoCompleto = { cep, rua: json.logradouro||'', bairro: json.bairro||'', cidade: json.localidade||'', uf: json.uf||'' };
+    data['cep'] = cep; data['rua'] = enderecoCompleto.rua;
+    data['bairro'] = enderecoCompleto.bairro; data['cidade'] = enderecoCompleto.cidade; data['uf'] = enderecoCompleto.uf;
+    await sleep(300);
+    addCard(`<b>Endereço encontrado:</b><br>${enderecoCompleto.rua ? enderecoCompleto.rua+'<br>' : ''}${enderecoCompleto.bairro ? enderecoCompleto.bairro+' · ' : ''}${enderecoCompleto.cidade} - ${enderecoCompleto.uf}`, 'addr-card');
+    await sleep(400);
+    await mariaSay('Ótimo! E qual é o número da sua residência? (Se tiver complemento, escreva junto — ex: 89 Apto 2)', 700);
+    aguardandoNumero = true; txtEl.placeholder = 'Número da residência...'; txtEl.focus();
+  } catch(e){
+    removeLoadingCEP();
+    await mariaSay('Tive um problema ao buscar o CEP. Por favor, tente novamente.', 600);
+    aguardandoCEP = true; txtEl.focus();
+  }
+}
+
+async function handleNumero(num){
+  addBubble(num, 'user');
+  data['numero'] = num;
+  aguardandoNumero = false;
+  await sleep(300);
+  await mariaSay(
+    `Ótimo! Então seu endereço é:\n${enderecoCompleto.rua ? enderecoCompleto.rua+', ' : ''}${num}${enderecoCompleto.bairro ? ' - '+enderecoCompleto.bairro : ''}, ${enderecoCompleto.cidade} - ${enderecoCompleto.uf}\n\nEstá correto?`, 700
+  );
+  aguardandoConfEndereco = true;
+  showOpts(['SIM, está correto','NÃO, quero corrigir'], false);
+}
+
+async function handleWhats(num){
+  addBubble(num, 'user');
+  telefoneTemp = num;
+  await sleep(300);
+  await mariaSay(`Só para confirmar, seu WhatsApp é **${num}**?\n\nÉ muito importante que esteja correto para conseguirmos te contatar! 😊`, 700);
+  aguardandoConfWhats = true;
+  showOpts(['SIM, está correto','NÃO, quero corrigir'], false);
+}
+
+async function verificarDuplicadoWhats(){
+  await mariaSay('Aguarde um momento... ⏳', 400);
+  const jaExiste = await jaSeRegistrou(data.nome, data.telefone);
+  if(jaExiste){
+    done = true;
+    hideOpts(); iareaEl.style.display = 'none';
+    progEl.style.width = '100%';
+    await mariaSay('Olá! Identificamos que você já realizou seu cadastro conosco anteriormente. 😊\n\nPor gentileza, aguarde o contato da nossa equipe pelo WhatsApp que você nos informou. Assim que possível, entraremos em contato!\n\nObrigada pelo interesse na Maria Brasileira! 💛', 900);
+    return true;
+  }
+  return false;
+}
+
+async function advance(val){
+  const af  = activeFlow();
+  const cur = af[stepIdx];
+  if(!cur) return;
+  if(cur.type !== 'info') data[cur.field] = val;
+  stepIdx++; setProgress();
+  await sleep(300);
+  await showNextStep();
+}
+
+async function showNextStep(){
+  const af   = activeFlow();
+  const next = af[stepIdx];
+  if(!next){ await finish(); return; }
+  const nome = data.nome ? data.nome.split(' ')[0] : '';
+  const txt  = next.msg.replace(/\{nome\}/g, nome);
+  const delay = txt.length > 200 ? 1400 : 800;
+  const cls   = next.type === 'info' ? 'info' : '';
+  await mariaSay(txt, delay, cls);
+  if(next.type === 'info'){
+    stepIdx++; setProgress(); await sleep(300); await showNextStep();
+  } else if(next.type === 'cep'){
+    hideOpts(); aguardandoCEP = true; txtEl.placeholder = 'Digite o CEP (só números)...'; txtEl.focus();
+  } else if(next.type === 'whats'){
+    hideOpts(); txtEl.placeholder = 'WhatsApp com DDD...';
+    txtEl.onkeydown = async function(e){ if(e.key==='Enter'){ const v=txtEl.value.trim(); if(v){ txtEl.value=''; await handleWhats(v); } } };
+    document.querySelector('.send-btn').onclick = async function(){ const v=txtEl.value.trim(); if(v){ txtEl.value=''; await handleWhats(v); } };
+    txtEl.focus();
+  } else if(next.type === 'opts'){
+    showOpts(next.opts, false);
+  } else if(next.type === 'multi'){
+    showOpts(next.opts, true);
+  } else {
+    txtEl.onkeydown = function(e){ if(e.key==='Enter') send(); };
+    document.querySelector('.send-btn').onclick = send;
+    hideOpts(); txtEl.placeholder = 'Digite sua resposta...'; txtEl.focus();
+  }
+}
+
+function calcPerfil(){
+  let pts = 0;
+  if(data.expResidencia === 'SIM') pts += 2;
+  if(data.expEmpresarial  === 'SIM') pts += 2;
+  if(data.refResidencia && !data.refResidencia.toLowerCase().includes('não')) pts += 2;
+  if(data.refEmpresarial  && !data.refEmpresarial.toLowerCase().includes('não'))  pts += 2;
+  const dias = Array.isArray(data.diasDisp) ? data.diasDisp.length : 0;
+  if(dias >= 4) pts += 3;
+  else if(dias >= 2) pts += 2;
+  else pts += 1;
+  if(data.fumante === 'NÃO') pts += 1;
+  if(data.transporte && data.transporte !== 'A pé') pts += 1;
+  if(pts >= 10) return 'A';
+  if(pts >= 6)  return 'B';
+  return 'C';
+}
+
+async function finish(){
+  done = true;
+  hideOpts(); iareaEl.style.display = 'none';
+  progEl.style.width = '100%';
+
+  const nome = data.nome ? data.nome.split(' ')[0] : '';
+  const perfil = calcPerfil();
+  data['perfil'] = perfil;
+
+  await mariaSay(`Perfeito, ${nome}! 📋 Já finalizei seu cadastro e vou encaminhar as informações para o setor responsável. Em breve, entraremos em contato para os próximos passos.\n\n**Se precisar de qualquer coisa, estou aqui para ajudar!** 😊`, 900);
+  await sleep(500);
+
+  const dias = Array.isArray(data.diasDisp) ? data.diasDisp.join(', ') : (data.diasDisp||'—');
+  const endStr = [enderecoCompleto.rua, data.numero, enderecoCompleto.bairro, enderecoCompleto.cidade+' - '+enderecoCompleto.uf].filter(Boolean).join(', ');
+
+  await sleep(400);
+  const row = document.createElement('div'); row.className = 'msg-row bot';
+  const av = document.createElement('div'); av.className = 'bot-av'; av.textContent = 'MB';
+  const b = document.createElement('div'); b.className = 'summary';
+  b.innerHTML = `<b>✅ Obrigada por preencher o cadastro!</b><br><br>
+Se o seu cadastro for <b>selecionado</b>, entraremos em contato para agendar uma conversa de alinhamento. 🤝<br><br>
+<b>Agradecemos seu interesse em se tornar uma parceira da Maria Brasileira!</b> 💛💚💙`;
+  row.appendChild(av); row.appendChild(b);
+  msgsEl.appendChild(row); scroll();
+  salvarRegistro(data.nome, data.telefone);
+  await sendToSheets();
+}
+
+async function sendToSheets(){
+  const dias = Array.isArray(data.diasDisp) ? data.diasDisp.join(', ') : (data.diasDisp||'');
+  const payload = {
+    'Data Cadastro':         new Date().toLocaleString('pt-BR'),
+    'Perfil':                data.perfil||'',
+    'Nome':                  data.nome||'',
+    'WhatsApp':              data.telefone||'',
+    'Data Nascimento':       data.dataNasc||'',
+    'Cidade Interesse':      data.cidade_filtro||'',
+    'Fumante':               data.fumante||'',
+    'Alergia/Pet':           data.pet||'',
+    'Alergia Produto Limp.': data.alergiaLimpeza||'',
+    'CEP':                   data.cep||'',
+    'Rua':                   data.rua||'',
+    'Número':                data.numero||'',
+    'Bairro':                data.bairro||'',
+    'Cidade':                data.cidade||'',
+    'UF':                    data.uf||'',
+    'Bairros p/ Atendimento':data.bairrosProximos||'',
+    'Exp. Residências':      data.expResidencia||'',
+    'Ref. Residências':      data.refResidencia||'',
+    'Exp. Empresarial':        data.expEmpresarial||'',
+    'Ref. Empresarial':        data.refEmpresarial||'',
+    'Situação Atual':        data.situacaoAtual||'',
+    'Dias Livres/Semana':    data.diasLivres||'',
+    'Dias Disponíveis':      dias,
+    'Motivação':             data.motivacao||'',
+    'Estado Civil':          data.estadoCivil||'',
+    'Filhos':                data.filhos||'',
+    'Situação dos Filhos':   data.situacaoFilhos||'',
+    'Transporte':            data.transporte||'',
+    'Grau Instrução':        data.grauInstrucao||'',
+    'Como Conheceu':         data.comoConheceu||'',
+    'Aceite Valores':        data.aceite_valores||'',
+    'Carteira Assinada':     data.carteiraAssinada||'',
+    'Pref. Atendimento':     data.prefAtendimento||'',
+    'Remédio Controlado':    data.remedioControlado||'',
+    'Dor no Corpo':          data.dorCorpo||'',
+    'Status':                'Nova',
+  };
+  try{
+    await fetch(SHEETS_URL,{
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+  }catch(e){ console.error('Erro sheets:',e); }
+}
+
+async function init(){
+  await sleep(700);
+  const first = activeFlow()[0];
+  await mariaSay(first.msg, 1000);
+  showOpts(first.opts, false);
+}
+
+init();
+</script>
+</body>
+</html>
